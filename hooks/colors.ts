@@ -35,5 +35,11 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
     ...(one.code === undefined ? {} : { codeTheme: { dark: one.code } }),
   })
 
-  return { look: { colors: theme }, problems }
+  const look: ThemeSetArgs = { colors: theme }
+
+  if (one.mono) {
+    look.style = { Text: { fontFamily: ['mono'] }, Heading: { fontFamily: ['mono'] } }
+  }
+
+  return { look, problems }
 }

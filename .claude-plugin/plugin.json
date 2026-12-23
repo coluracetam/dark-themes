@@ -1,1 +1,1 @@
-{ "name": "dark-themes", "version": "0.4.0", "description": "21 dark themes for the Code tab, with a picker and a /dark-theme command", "types": "./types/index.d.ts" }
+{ "name": "dark-themes", "version": "0.5.0", "description": "22 dark themes for the Code tab, with a picker and a /dark-theme command", "types": "./types/index.d.ts" }

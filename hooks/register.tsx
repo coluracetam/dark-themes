@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, ThemeResult, ThemeSetArgs } from 'claude-code'
 
 import type { Depth } from '../types'
 import { buildLook } from './colors'
@@ -16,11 +16,25 @@ const SAVED_DEPTH = 'depth'
 const current = atom({ plugin: 'dark-themes', key: 'current' } as const, OFF)
 const depth = atom({ plugin: 'dark-themes', key: 'depth' } as const, DEFAULT_DEPTH)
 
+/** Sets a look, without its font where this build takes none. */
+const draw = async ($: EngineInterface, look: ThemeSetArgs): Promise<ThemeResult> => {
+  try {
+    return await $.theme.set(look)
+  } catch (error) {
+    if (look.style === undefined) {
+      throw error
+    }
+    $.ui.log(String(error))
+
+    return $.theme.set({ colors: look.colors })
+  }
+}
+
 /** Draws a theme, or the app's own look for `off`, and remembers it. */
 const choose = async ($: EngineInterface, id: string): Promise<string> => {
   const one = THEMES.find(theme => theme.id === id)
   const deep = toDepth(await $.store.get(SAVED_DEPTH)) ?? DEFAULT_DEPTH
-  const set = one === undefined ? await $.theme.clear() : await $.theme.set(buildLook(one, deep).look)
+  const set = one === undefined ? await $.theme.clear() : await draw($, buildLook(one, deep).look)
   await $.store.set(SAVED, one?.id ?? OFF)
   await update($, current, () => one?.id ?? OFF)
   await update($, depth, () => deep)

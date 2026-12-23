@@ -69,6 +69,8 @@ test('a theme is found by id, label or how it starts', () => {
   expect(findTheme('tokyo')?.id).toBe('tokyo-night')
   expect(findTheme('lull')?.id).toBe('lull')
   expect(findTheme('lull green')?.id).toBe('lull-green')
+  expect(findTheme('terminal')?.id).toBe('terminal')
+  expect(findTheme('green')?.id).toBe('terminal')
   expect(findTheme('nope')).toBe(undefined)
 })
 
@@ -117,4 +119,10 @@ test('depth redraws the theme showing, stays for later, and leaves off alone', a
   await $.command.run(typed('darker'))
   expect(log).toEqual(['Nord', 'Ember', 'clear'])
   await ui.unmount()
+})
+
+test('only the terminal theme changes the font', () => {
+  for (const one of THEMES) {
+    expect(buildLook(one, 'darker').look.style?.Text !== undefined).toBe(one.id === 'terminal')
+  }
 })

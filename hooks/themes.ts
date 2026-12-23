@@ -12,6 +12,8 @@ export type DarkTheme = {
   pro: string
   /** Colors for changed lines and pull requests; the app keeps its own without them. */
   git?: Record<'added' | 'removed' | 'modified' | 'merged' | 'closed' | 'conflicting' | 'draft', string>
+  /** Whether messages are set in a monospaced font. */
+  mono?: true
   /** Code highlighting to pair with it; the app keeps its own if it lacks the name. */
   code?: string
 }
@@ -21,6 +23,7 @@ export const THEMES: readonly DarkTheme[] = [
   { id: 'lull', label: 'Lull', note: 'Soft, warm and low glare', surfaces: ['#1a1614', '#1f1b18', '#231f1b', '#27221e'], text: ['#cec3b4', '#aea393', '#968c7e'], accent: '#8fa3ad', danger: '#c47a70', success: '#93a67c', warning: '#c7a56b', pro: '#a996a8', git: { added: '#93a67c', removed: '#c47a70', modified: '#c7a56b', merged: '#a996a8', closed: '#b8786f', conflicting: '#c28e68', draft: '#968c7e' } },
   { id: 'lull-blue', label: 'Lull Blue', note: 'Soft, cool blue and low glare', surfaces: ['#111920', '#151e27', '#19232d', '#1d2833'], text: ['#b9c6d1', '#9aa9b6', '#80909e'], accent: '#84a9c4', danger: '#c27b78', success: '#8aa886', warning: '#c2a873', pro: '#a39bbb', git: { added: '#8aa886', removed: '#c27b78', modified: '#c2a873', merged: '#a39bbb', closed: '#b67876', conflicting: '#bd9070', draft: '#80909e' } },
   { id: 'lull-green', label: 'Lull Green', note: 'Soft, mossy green and low glare', surfaces: ['#111a15', '#15201a', '#19251e', '#1d2a23'], text: ['#bccabf', '#9dada1', '#829388'], accent: '#7fada8', danger: '#c27c70', success: '#90ab7c', warning: '#c4a96e', pro: '#a69aae', git: { added: '#90ab7c', removed: '#c27c70', modified: '#c4a96e', merged: '#a69aae', closed: '#b6796f', conflicting: '#bf916b', draft: '#829388' } },
+  { id: 'terminal', label: 'Green Terminal', note: 'Phosphor green, monospaced', surfaces: ['#0a140c', '#0e1a11', '#122015', '#16261a'], text: ['#74e08e', '#58bd72', '#48a05f'], accent: '#3fd873', danger: '#e0705f', success: '#7fd47f', warning: '#d9b44a', pro: '#5fc9b0', git: { added: '#5fcf7a', removed: '#e0705f', modified: '#d9b44a', merged: '#5fc9b0', closed: '#cf6a5b', conflicting: '#d98f4a', draft: '#48a05f' }, mono: true },
   { id: 'tokyo-night', label: 'Tokyo Night', note: 'Indigo and neon blue', surfaces: ['#16161e', '#1a1b26', '#1f2130', '#24283b'], text: ['#d5dcfa', '#b4bee6', '#949dc6'], accent: '#7aa2f7', danger: '#f7768e', success: '#9ece6a', warning: '#e0af68', pro: '#bb9af7', code: 'tokyo-night' },
   { id: 'catppuccin', label: 'Catppuccin Mocha', note: 'Soft pastels', surfaces: ['#181825', '#1e1e2e', '#242437', '#2a2b3e'], text: ['#dbe2fa', '#bac2de', '#a0a6c2'], accent: '#cba6f7', danger: '#f38ba8', success: '#a6e3a1', warning: '#f9e2af', pro: '#89b4fa', code: 'catppuccin-mocha' },
   { id: 'dracula', label: 'Dracula', note: 'Purple and pink', surfaces: ['#21222c', '#282a36', '#2e303e', '#343746'], text: ['#f8f8f2', '#d2d4e0', '#adb1c9'], accent: '#bd93f9', danger: '#ff5555', success: '#50fa7b', warning: '#ffb86c', pro: '#ff79c6', code: 'dracula' },

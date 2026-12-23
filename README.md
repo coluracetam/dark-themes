@@ -1,6 +1,6 @@
 # Dark themes
 
-A mod for Claude Code that adds 19 dark themes to the Code tab of the Claude desktop app, with a picker pane and a `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
+A mod for Claude Code that adds 21 dark themes to the Code tab of the Claude desktop app, with a picker pane and a `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
 
 ## Install
 
@@ -39,6 +39,8 @@ The first run turns on Tokyo Night and opens the picker. The theme and depth you
 | Theme | Name to type | Look |
 | --- | --- | --- |
 | Lull | `lull` | Soft, warm and low glare |
+| Lull Blue | `lull-blue` | Soft, cool blue and low glare |
+| Lull Green | `lull-green` | Soft, mossy green and low glare |
 | Tokyo Night | `tokyo-night` | Indigo and neon blue |
 | Catppuccin Mocha | `catppuccin` | Soft pastels |
 | Dracula | `dracula` | Purple and pink |
@@ -58,7 +60,7 @@ The first run turns on Tokyo Night and opens the picker. The theme and depth you
 | Abyss | `abyss` | Deep-sea blue |
 | Moss | `moss` | Dark green and cream |
 
-Those named after well-known editor themes are adaptations, with some shades adjusted for readability. Lull, Midnight, Carbon, Ember, Abyss and Moss were made for this mod.
+Those named after well-known editor themes are adaptations, with some shades adjusted for readability. The three Lull themes, Midnight, Carbon, Ember, Abyss and Moss were made for this mod.
 
 ## Add a theme
 

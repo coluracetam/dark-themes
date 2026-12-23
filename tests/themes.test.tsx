@@ -67,6 +67,8 @@ test('every theme is one Desktop paints, under an id of its own', () => {
 test('a theme is found by id, label or how it starts', () => {
   expect(findTheme('Rosé Pine')?.id).toBe('rose-pine')
   expect(findTheme('tokyo')?.id).toBe('tokyo-night')
+  expect(findTheme('lull')?.id).toBe('lull')
+  expect(findTheme('lull green')?.id).toBe('lull-green')
   expect(findTheme('nope')).toBe(undefined)
 })
 

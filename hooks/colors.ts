@@ -3,6 +3,7 @@ import type { ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import type { Depth } from '../types'
 import { surfacesAt } from './depth'
+import { NIGHT_SKY } from './stars'
 import type { DarkTheme } from './themes'
 
 /** The whole look for one theme, and what the design system says of its contrast. */
@@ -36,6 +37,10 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
   })
 
   const look: ThemeSetArgs = { colors: theme }
+
+  if (one.stars) {
+    look.backdrop = NIGHT_SKY
+  }
 
   if (one.mono) {
     look.style = { Text: { fontFamily: ['mono'] }, Heading: { fontFamily: ['mono'] } }

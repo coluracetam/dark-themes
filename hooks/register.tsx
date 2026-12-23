@@ -21,12 +21,14 @@ const draw = async ($: EngineInterface, look: ThemeSetArgs): Promise<ThemeResult
   try {
     return await $.theme.set(look)
   } catch (error) {
-    if (look.style === undefined) {
+    const { style, ...plain } = look
+
+    if (style === undefined) {
       throw error
     }
     $.ui.log(String(error))
 
-    return $.theme.set({ colors: look.colors })
+    return $.theme.set(plain)
   }
 }
 

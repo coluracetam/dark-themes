@@ -71,6 +71,7 @@ test('a theme is found by id, label or how it starts', () => {
   expect(findTheme('lull green')?.id).toBe('lull-green')
   expect(findTheme('terminal')?.id).toBe('terminal')
   expect(findTheme('green')?.id).toBe('terminal')
+  expect(findTheme('night')?.id).toBe('night-sky')
   expect(findTheme('nope')).toBe(undefined)
 })
 
@@ -121,8 +122,10 @@ test('depth redraws the theme showing, stays for later, and leaves off alone', a
   await ui.unmount()
 })
 
-test('only the terminal theme changes the font', () => {
+test('only the two terminal themes change the font, and only one has stars', () => {
   for (const one of THEMES) {
-    expect(buildLook(one, 'darker').look.style?.Text !== undefined).toBe(one.id === 'terminal')
+    const { look } = buildLook(one, 'darker')
+    expect(look.style?.Text !== undefined).toBe(one.id === 'terminal' || one.id === 'night-sky')
+    expect(look.backdrop !== undefined).toBe(one.id === 'night-sky')
   }
 })

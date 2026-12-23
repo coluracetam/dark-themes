@@ -1,14 +1,36 @@
-import type { ThemeSetArgs } from 'claude-code'
+import type { ThemeMessageRule, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import type { Depth } from '../types'
 import { surfacesAt } from './depth'
-import { NIGHT_SKY } from './stars'
-import type { DarkTheme } from './themes'
+import { drawGround } from './grounds'
+import type { Bubble, DarkTheme } from './themes'
+
+const BUBBLES: Record<Bubble, ThemeMessageRule> = {
+  square: { backgroundColor: 'surface-2', radius: 2 },
+  round: { backgroundColor: 'surface-2', radius: 24, paddingX: 20 },
+  tab: { backgroundColor: 'surface-2', radius: [16, 16, 3, 16] },
+  outline: { backgroundColor: 'surface-0', borderColor: 'border-accent', borderWidth: 1, radius: 8 },
+}
+
+/** Colors for changed lines and pull requests, from a theme's own or its roles. */
+const gitOf = (one: DarkTheme): Exclude<DarkTheme['git'], 'roles'> =>
+  one.git === 'roles'
+    ? {
+        added: one.success,
+        removed: one.danger,
+        modified: one.warning,
+        merged: one.pro,
+        closed: one.danger,
+        conflicting: one.warning,
+        draft: one.text[2],
+      }
+    : one.git
 
 /** The whole look for one theme, and what the design system says of its contrast. */
 export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; problems: string[] } => {
   const surfaces = surfacesAt(one, depth)
+  const git = gitOf(one)
   const { theme, problems } = makeColors({
     label: one.label,
     only: 'dark',
@@ -20,7 +42,7 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
       pro: one.pro,
     },
     dark: {
-      ...(one.git === undefined ? {} : { git: one.git }),
+      ...(git === undefined ? {} : { git }),
       gray: {
         anchors: {
           'surface-0': surfaces[0],
@@ -38,12 +60,15 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
 
   const look: ThemeSetArgs = { colors: theme }
 
-  if (one.stars) {
-    look.backdrop = NIGHT_SKY
+  if (one.ground !== undefined) {
+    look.backdrop = drawGround(one.ground)
   }
 
-  if (one.mono) {
-    look.style = { Text: { fontFamily: ['mono'] }, Heading: { fontFamily: ['mono'] } }
+  if (one.font !== undefined || one.bubble !== undefined) {
+    look.style = {
+      ...(one.font === undefined ? {} : { Text: { fontFamily: [one.font] }, Heading: { fontFamily: [one.font] } }),
+      ...(one.bubble === undefined ? {} : { UserMessage: BUBBLES[one.bubble] }),
+    }
   }
 
   return { look, problems }

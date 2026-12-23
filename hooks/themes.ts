@@ -1,3 +1,27 @@
+import { ANIMALS } from './collections/animals'
+import { ART } from './collections/art'
+import { BAR } from './collections/bar'
+import { CALM } from './collections/calm'
+import { CITIES } from './collections/cities'
+import { DESERT } from './collections/desert'
+import { FANTASY } from './collections/fantasy'
+import { FOREST } from './collections/forest'
+import { GEMS } from './collections/gems'
+import { KITCHEN } from './collections/kitchen'
+import { LIBRARY } from './collections/library'
+import { METALS } from './collections/metals'
+import { NEON } from './collections/neon'
+import { OCEAN } from './collections/ocean'
+import { RETRO } from './collections/retro'
+import { SEASONS } from './collections/seasons'
+import { SINGLE } from './collections/single'
+import { SPACE } from './collections/space'
+import { TEXTILES } from './collections/textiles'
+import { WEATHER } from './collections/weather'
+import type { Ground } from './grounds'
+
+export type Bubble = 'square' | 'round' | 'tab' | 'outline'
+
 /** One dark theme: surfaces run darkest to lightest, every color six-digit hex. */
 export type DarkTheme = {
   id: string
@@ -10,25 +34,27 @@ export type DarkTheme = {
   success: string
   warning: string
   pro: string
-  /** Colors for changed lines and pull requests; the app keeps its own without them. */
-  git?: Record<'added' | 'removed' | 'modified' | 'merged' | 'closed' | 'conflicting' | 'draft', string>
+  /** Colors for changed lines and pull requests, or `roles` to reuse the five above; the app keeps its own without them. */
+  git?: 'roles' | Record<'added' | 'removed' | 'modified' | 'merged' | 'closed' | 'conflicting' | 'draft', string>
   /** The surfaces at the `darker` depth, where dimming the usual ones would lose their hue. */
   darker?: readonly [string, string, string, string]
-  /** Whether dim stars are drawn behind the conversation. */
-  stars?: true
-  /** Whether messages are set in a monospaced font. */
-  mono?: true
+  /** What is drawn behind the conversation; a flat page without it. */
+  ground?: Ground
+  /** The font messages are set in; the app's own without it. */
+  font?: 'mono' | 'serif' | 'cursive'
+  /** The shape of your own messages; the app's own without it. */
+  bubble?: Bubble
   /** Code highlighting to pair with it; the app keeps its own if it lacks the name. */
   code?: string
 }
 
-export const THEMES: readonly DarkTheme[] = [
+const CLASSICS: readonly DarkTheme[] = [
   // Made for long hours: warm surfaces, soft text in place of white, low-chroma colors.
   { id: 'lull', label: 'Lull', note: 'Soft, warm and low glare', surfaces: ['#1a1614', '#1f1b18', '#231f1b', '#27221e'], text: ['#cec3b4', '#aea393', '#968c7e'], accent: '#8fa3ad', danger: '#c47a70', success: '#93a67c', warning: '#c7a56b', pro: '#a996a8', git: { added: '#93a67c', removed: '#c47a70', modified: '#c7a56b', merged: '#a996a8', closed: '#b8786f', conflicting: '#c28e68', draft: '#968c7e' } },
   { id: 'lull-blue', label: 'Lull Blue', note: 'Soft, cool blue and low glare', surfaces: ['#111920', '#151e27', '#19232d', '#1d2833'], text: ['#b9c6d1', '#9aa9b6', '#80909e'], accent: '#84a9c4', danger: '#c27b78', success: '#8aa886', warning: '#c2a873', pro: '#a39bbb', git: { added: '#8aa886', removed: '#c27b78', modified: '#c2a873', merged: '#a39bbb', closed: '#b67876', conflicting: '#bd9070', draft: '#80909e' } },
   { id: 'lull-green', label: 'Lull Green', note: 'Soft, mossy green and low glare', surfaces: ['#111a15', '#15201a', '#19251e', '#1d2a23'], text: ['#bccabf', '#9dada1', '#829388'], accent: '#7fada8', danger: '#c27c70', success: '#90ab7c', warning: '#c4a96e', pro: '#a69aae', git: { added: '#90ab7c', removed: '#c27c70', modified: '#c4a96e', merged: '#a69aae', closed: '#b6796f', conflicting: '#bf916b', draft: '#829388' } },
-  { id: 'terminal', label: 'Green Terminal', note: 'Phosphor green, monospaced', surfaces: ['#0a140c', '#0e1a11', '#122015', '#16261a'], text: ['#74e08e', '#58bd72', '#48a05f'], accent: '#3fd873', danger: '#e0705f', success: '#7fd47f', warning: '#d9b44a', pro: '#5fc9b0', git: { added: '#5fcf7a', removed: '#e0705f', modified: '#d9b44a', merged: '#5fc9b0', closed: '#cf6a5b', conflicting: '#d98f4a', draft: '#48a05f' }, mono: true },
-  { id: 'night-sky', label: 'Night Sky', note: 'Light blue on starry navy, monospaced', surfaces: ['#0b1228', '#101833', '#141d3a', '#182141'], darker: ['#060a18', '#0a1022', '#0e152b', '#121b35'], text: ['#9fc8fa', '#7fa8de', '#6e90c4'], accent: '#5aa2ff', danger: '#e57a7a', success: '#7cc4a0', warning: '#dcb866', pro: '#a79bf0', git: { added: '#7cc4a0', removed: '#e57a7a', modified: '#dcb866', merged: '#a79bf0', closed: '#d06f72', conflicting: '#d99a63', draft: '#6e90c4' }, mono: true, stars: true },
+  { id: 'terminal', label: 'Green Terminal', note: 'Phosphor green, monospaced', surfaces: ['#0a140c', '#0e1a11', '#122015', '#16261a'], text: ['#74e08e', '#58bd72', '#48a05f'], accent: '#3fd873', danger: '#e0705f', success: '#7fd47f', warning: '#d9b44a', pro: '#5fc9b0', git: { added: '#5fcf7a', removed: '#e0705f', modified: '#d9b44a', merged: '#5fc9b0', closed: '#cf6a5b', conflicting: '#d98f4a', draft: '#48a05f' }, font: 'mono' },
+  { id: 'night-sky', label: 'Night Sky', note: 'Light blue on starry navy, monospaced', surfaces: ['#0b1228', '#101833', '#141d3a', '#182141'], darker: ['#060a18', '#0a1022', '#0e152b', '#121b35'], text: ['#9fc8fa', '#7fa8de', '#6e90c4'], accent: '#5aa2ff', danger: '#e57a7a', success: '#7cc4a0', warning: '#dcb866', pro: '#a79bf0', git: { added: '#7cc4a0', removed: '#e57a7a', modified: '#dcb866', merged: '#a79bf0', closed: '#d06f72', conflicting: '#d99a63', draft: '#6e90c4' }, font: 'mono', ground: { art: 'stars', tones: ['#26345a', '#374a78', '#4a608f'] } },
   { id: 'tokyo-night', label: 'Tokyo Night', note: 'Indigo and neon blue', surfaces: ['#16161e', '#1a1b26', '#1f2130', '#24283b'], text: ['#d5dcfa', '#b4bee6', '#949dc6'], accent: '#7aa2f7', danger: '#f7768e', success: '#9ece6a', warning: '#e0af68', pro: '#bb9af7', code: 'tokyo-night' },
   { id: 'catppuccin', label: 'Catppuccin Mocha', note: 'Soft pastels', surfaces: ['#181825', '#1e1e2e', '#242437', '#2a2b3e'], text: ['#dbe2fa', '#bac2de', '#a0a6c2'], accent: '#cba6f7', danger: '#f38ba8', success: '#a6e3a1', warning: '#f9e2af', pro: '#89b4fa', code: 'catppuccin-mocha' },
   { id: 'dracula', label: 'Dracula', note: 'Purple and pink', surfaces: ['#21222c', '#282a36', '#2e303e', '#343746'], text: ['#f8f8f2', '#d2d4e0', '#adb1c9'], accent: '#bd93f9', danger: '#ff5555', success: '#50fa7b', warning: '#ffb86c', pro: '#ff79c6', code: 'dracula' },
@@ -49,6 +75,35 @@ export const THEMES: readonly DarkTheme[] = [
   { id: 'moss', label: 'Moss', note: 'Dark green and cream', surfaces: ['#101812', '#172119', '#1d2920', '#243127'], text: ['#e8eedf', '#c3cdb9', '#9baa94'], accent: '#8fce7a', danger: '#e8746a', success: '#6fc28b', warning: '#dcb45a', pro: '#b7a3d9' },
 ]
 
+export type Collection = { id: string; label: string; note: string; themes: readonly DarkTheme[] }
+
+/** Themes by collection, in the order the picker lists them. */
+export const COLLECTIONS: readonly Collection[] = [
+  { id: 'classics', label: 'Classics', note: 'Editor favorites and the first themes made here', themes: CLASSICS },
+  { id: 'space', label: 'Deep Space', note: 'Planets, stars and the dark between them', themes: SPACE },
+  { id: 'ocean', label: 'Ocean', note: 'From tide pools down to the trench', themes: OCEAN },
+  { id: 'forest', label: 'Forest Floor', note: 'Moss, bark and things that grow in shade', themes: FOREST },
+  { id: 'weather', label: 'Weather', note: 'Skies with something happening in them', themes: WEATHER },
+  { id: 'gems', label: 'Gemstones', note: 'Cut, polished and lit from inside', themes: GEMS },
+  { id: 'metals', label: 'Metalwork', note: 'Alloys, forges and workbenches', themes: METALS },
+  { id: 'kitchen', label: 'Kitchen', note: 'Roasted, steeped, salted and spiced', themes: KITCHEN },
+  { id: 'bar', label: 'Bar Cart', note: 'Low light and something in a glass', themes: BAR },
+  { id: 'cities', label: 'Night Cities', note: 'Streetlight, stone and water', themes: CITIES },
+  { id: 'neon', label: 'Neon', note: 'Loud color on a quiet page', themes: NEON },
+  { id: 'retro', label: 'Old Machines', note: 'Phosphor, paper tape and beige plastic', themes: RETRO },
+  { id: 'art', label: 'Studio', note: 'Ink, paint, paper and glass', themes: ART },
+  { id: 'library', label: 'Library', note: 'Serif type and a good lamp', themes: LIBRARY },
+  { id: 'textiles', label: 'Textiles', note: 'Woven, dyed and stitched', themes: TEXTILES },
+  { id: 'seasons', label: 'Seasons', note: 'A year of evenings', themes: SEASONS },
+  { id: 'desert', label: 'Desert and Stone', note: 'Dry heat, cold rock', themes: DESERT },
+  { id: 'calm', label: 'Quiet', note: 'Low contrast glare, gentle color', themes: CALM },
+  { id: 'fantasy', label: 'Once Upon', note: 'Spells, beasts and old keeps', themes: FANTASY },
+  { id: 'animals', label: 'Wild Things', note: 'Fur, feather and shell', themes: ANIMALS },
+  { id: 'single', label: 'One Color', note: 'Page, text and accent in a single hue', themes: SINGLE },
+]
+
+export const THEMES: readonly DarkTheme[] = COLLECTIONS.flatMap(one => one.themes)
+
 export const DEFAULT_ID = 'tokyo-night'
 
 const plain = (text: string): string =>
@@ -65,5 +120,18 @@ export const findTheme = (typed: string): DarkTheme | undefined => {
   return (
     THEMES.find(one => plain(one.id) === want || plain(one.label) === want) ??
     THEMES.find(one => plain(one.id).startsWith(want) || plain(one.label).startsWith(want))
+  )
+}
+
+/** Themes whose name, description or collection holds every word typed; all of them for no words. */
+export const searchThemes = (typed: string, collection?: string): readonly DarkTheme[] => {
+  const words = typed.split(/\s+/).map(plain).filter(word => word !== '')
+
+  return COLLECTIONS.filter(group => collection === undefined || group.id === collection).flatMap(group =>
+    group.themes.filter(one => {
+      const said = [one.label, one.note, group.label].map(plain).join(' ')
+
+      return words.every(word => said.includes(word))
+    }),
   )
 }

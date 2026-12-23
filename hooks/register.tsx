@@ -1,10 +1,10 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeResult, ThemeSetArgs } from 'claude-code'
 
-import type { Depth } from '../types'
+import type { Browse, Depth } from '../types'
 import { buildLook } from './colors'
 import { DEFAULT_DEPTH, DEPTHS, surfacesAt, toDepth } from './depth'
-import { DEFAULT_ID, findTheme, THEMES } from './themes'
+import { COLLECTIONS, DEFAULT_ID, findTheme, searchThemes, THEMES } from './themes'
 
 const COMMAND = 'dark-theme'
 const PANE = 'dark-themes'
@@ -12,9 +12,17 @@ const TITLE = 'Dark themes'
 const OFF = 'off'
 const SAVED = 'theme'
 const SAVED_DEPTH = 'depth'
+const ALL = 'all'
+
+/** How many themes the picker draws at once. */
+const PAGE_SIZE = 15
+
+/** How many names a reply suggests. */
+const SUGGESTED = 8
 
 const current = atom({ plugin: 'dark-themes', key: 'current' } as const, OFF)
 const depth = atom({ plugin: 'dark-themes', key: 'depth' } as const, DEFAULT_DEPTH)
+const browse = atom({ plugin: 'dark-themes', key: 'browse' } as const, { collection: ALL, search: '', page: 0 } as Browse)
 
 /** Sets a look, without its font where this build takes none. */
 const draw = async ($: EngineInterface, look: ThemeSetArgs): Promise<ThemeResult> => {
@@ -84,7 +92,7 @@ export const register: Register = on => {
     if (typed === '') {
       await $.ui.open({ id: PANE, title: TITLE })
 
-      return { text: `Pick one in the pane, or type /${COMMAND} <name>: ${THEMES.map(one => one.id).join(', ')}.` }
+      return { text: `Pick one of ${THEMES.length} themes in the pane, or type /${COMMAND} <name>.` }
     }
 
     if (typed === OFF) {
@@ -106,16 +114,24 @@ export const register: Register = on => {
     const one = findTheme(typed)
 
     if (one === undefined) {
-      return { text: `No theme is called "${e.args.trim()}". Try: ${THEMES.map(theme => theme.id).join(', ')}.` }
+      const near = searchThemes(typed).slice(0, SUGGESTED)
+      const hint = near.length === 0 ? `Type /${COMMAND} to search them all.` : `Close ones: ${near.map(theme => theme.id).join(', ')}.`
+
+      return { text: `No theme is called "${e.args.trim()}". ${hint}` }
     }
 
     return { text: await choose($, one.id) }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Button, Text } = $.ui.resolve(e)
+    const { Box, Button, Input, Select, Text } = $.ui.resolve(e)
     const now = await read($, current)
     const deep = await read($, depth)
+    const { collection, search, page } = await read($, browse)
+    const found = searchThemes(search, collection === ALL ? undefined : collection)
+    const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE))
+    const at = Math.min(page, pages - 1)
+    const show = (change: Partial<Browse>) => update($, browse, was => ({ ...was, page: 0, ...change }))
 
     return (
       <Box flexDirection="column" gap="sm">
@@ -134,7 +150,32 @@ export const register: Register = on => {
             ))}
           </Box>
         </Box>
-        {THEMES.map(one => (
+        <Input
+          key="search"
+          placeholder="Search names and descriptions"
+          value={search}
+          submitLabel="search"
+          onInput={async value => {
+            await show({ search: value })
+          }}
+          onSubmit={async value => {
+            await show({ search: value })
+          }}
+        />
+        <Select
+          key="collection"
+          label="Collection"
+          value={collection}
+          options={[
+            { value: ALL, label: `All (${THEMES.length})` },
+            ...COLLECTIONS.map(one => ({ value: one.id, label: `${one.label} (${one.themes.length})` })),
+          ]}
+          onSelect={async value => {
+            await show({ collection: value })
+          }}
+        />
+        {found.length === 0 ? <Text dimColor>No theme matches that.</Text> : null}
+        {found.slice(at * PAGE_SIZE, (at + 1) * PAGE_SIZE).map(one => (
           <Box alignItems="center" justifyContent="space-between" gap="sm">
             <Box alignItems="center" gap="sm">
               <Box backgroundColor={surfacesAt(one, deep)[0]} borderStyle="round" borderColor={one.surfaces[3]} paddingX={1}>
@@ -157,6 +198,27 @@ export const register: Register = on => {
             />
           </Box>
         ))}
+        {pages > 1 ? (
+          <Box alignItems="center" justifyContent="space-between" gap="sm">
+            <Text dimColor>{`Page ${at + 1} of ${pages}`}</Text>
+            <Box gap="sm">
+              <Button
+                key="previous"
+                label="Previous"
+                onPress={async () => {
+                  await show({ page: (at + pages - 1) % pages })
+                }}
+              />
+              <Button
+                key="more"
+                label="Next"
+                onPress={async () => {
+                  await show({ page: (at + 1) % pages })
+                }}
+              />
+            </Box>
+          </Box>
+        ) : null}
         <Box justifyContent="flex-end">
           <Button
             key="off"

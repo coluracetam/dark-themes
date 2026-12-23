@@ -1,0 +1,67 @@
+# Dark themes
+
+A mod for Claude Code that adds 19 dark themes to the Code tab of the Claude desktop app, with a picker pane and a `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
+
+## Install
+
+At the prompt of a terminal session:
+
+```
+/plugin install dark-themes --marketplace coluracetam/dark-themes
+```
+
+Answer `y` to add the marketplace, then choose a scope. The user scope turns the mod on in every session.
+
+From a shell:
+
+```
+claude plugin install dark-themes --marketplace coluracetam/dark-themes
+```
+
+In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `coluracetam/dark-themes`, then **Add plugin**.
+
+This repository is private, so the mod installs only for people who can read it on GitHub and whose computer already has a git credential for github.com (an SSH key, or `gh auth login` then `gh auth setup-git`).
+
+## Use
+
+| Type | What it does |
+| --- | --- |
+| `/dark-theme` | Opens the picker |
+| `/dark-theme lull` | Turns on a theme by name; the start of a name is enough |
+| `/dark-theme next` | Steps to the next theme |
+| `/dark-theme black`, `darker` or `original` | Sets how dark every theme is; `darker` is the default |
+| `/dark-theme off` | Brings back the app's own look |
+
+The first run turns on Tokyo Night and opens the picker. The theme and depth you choose are remembered.
+
+## Themes
+
+| Theme | Name to type | Look |
+| --- | --- | --- |
+| Lull | `lull` | Soft, warm and low glare |
+| Tokyo Night | `tokyo-night` | Indigo and neon blue |
+| Catppuccin Mocha | `catppuccin` | Soft pastels |
+| Dracula | `dracula` | Purple and pink |
+| Nord | `nord` | Arctic blue-gray |
+| Gruvbox | `gruvbox` | Retro and warm |
+| One Dark | `one-dark` | The Atom classic |
+| Rosé Pine | `rose-pine` | Muted rose and gold |
+| Kanagawa | `kanagawa` | Ink and old paper |
+| Everforest | `everforest` | Quiet woodland |
+| Solarized Dark | `solarized` | Deep teal |
+| Monokai | `monokai` | Bright on olive |
+| Synthwave | `synthwave` | Neon at night |
+| Ayu Dark | `ayu` | Near-black and amber |
+| Midnight | `midnight` | True black for OLED |
+| Carbon | `carbon` | Neutral gray, no tint |
+| Ember | `ember` | Coals and brown |
+| Abyss | `abyss` | Deep-sea blue |
+| Moss | `moss` | Dark green and cream |
+
+Those named after well-known editor themes are adaptations, with some shades adjusted for readability. Lull, Midnight, Carbon, Ember, Abyss and Moss were made for this mod.
+
+## Add a theme
+
+Add an entry to `hooks/themes.ts`, with surfaces from darkest to lightest and every color as six-digit hex. Then run `claude plugin test .`, which checks that the desktop app will paint the theme at every depth.
+
+`hooks/make-colors.js` and `hooks/make-colors.d.ts` are copied from Claude Code's plugin-authoring skill. Leave them as they are.

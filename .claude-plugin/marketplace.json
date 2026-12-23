@@ -1,0 +1,5 @@
+{
+  "name": "coluracetam-mods",
+  "owner": { "name": "coluracetam" },
+  "plugins": [{ "name": "dark-themes", "source": "./" }]
+}

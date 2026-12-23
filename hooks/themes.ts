@@ -1,0 +1,59 @@
+/** One dark theme: surfaces run darkest to lightest, every color six-digit hex. */
+export type DarkTheme = {
+  id: string
+  label: string
+  note: string
+  surfaces: readonly [string, string, string, string]
+  text: readonly [primary: string, secondary: string, muted: string]
+  accent: string
+  danger: string
+  success: string
+  warning: string
+  pro: string
+  /** Colors for changed lines and pull requests; the app keeps its own without them. */
+  git?: Record<'added' | 'removed' | 'modified' | 'merged' | 'closed' | 'conflicting' | 'draft', string>
+  /** Code highlighting to pair with it; the app keeps its own if it lacks the name. */
+  code?: string
+}
+
+export const THEMES: readonly DarkTheme[] = [
+  // Made for long hours: warm surfaces, soft text in place of white, low-chroma colors.
+  { id: 'lull', label: 'Lull', note: 'Soft, warm and low glare', surfaces: ['#1a1614', '#1f1b18', '#231f1b', '#27221e'], text: ['#cec3b4', '#aea393', '#968c7e'], accent: '#8fa3ad', danger: '#c47a70', success: '#93a67c', warning: '#c7a56b', pro: '#a996a8', git: { added: '#93a67c', removed: '#c47a70', modified: '#c7a56b', merged: '#a996a8', closed: '#b8786f', conflicting: '#c28e68', draft: '#968c7e' } },
+  { id: 'tokyo-night', label: 'Tokyo Night', note: 'Indigo and neon blue', surfaces: ['#16161e', '#1a1b26', '#1f2130', '#24283b'], text: ['#d5dcfa', '#b4bee6', '#949dc6'], accent: '#7aa2f7', danger: '#f7768e', success: '#9ece6a', warning: '#e0af68', pro: '#bb9af7', code: 'tokyo-night' },
+  { id: 'catppuccin', label: 'Catppuccin Mocha', note: 'Soft pastels', surfaces: ['#181825', '#1e1e2e', '#242437', '#2a2b3e'], text: ['#dbe2fa', '#bac2de', '#a0a6c2'], accent: '#cba6f7', danger: '#f38ba8', success: '#a6e3a1', warning: '#f9e2af', pro: '#89b4fa', code: 'catppuccin-mocha' },
+  { id: 'dracula', label: 'Dracula', note: 'Purple and pink', surfaces: ['#21222c', '#282a36', '#2e303e', '#343746'], text: ['#f8f8f2', '#d2d4e0', '#adb1c9'], accent: '#bd93f9', danger: '#ff5555', success: '#50fa7b', warning: '#ffb86c', pro: '#ff79c6', code: 'dracula' },
+  { id: 'nord', label: 'Nord', note: 'Arctic blue-gray', surfaces: ['#272c36', '#2e3440', '#333a47', '#3b4252'], text: ['#eceff4', '#d8dee9', '#b4bdcd'], accent: '#88c0d0', danger: '#bf616a', success: '#a3be8c', warning: '#ebcb8b', pro: '#b48ead', code: 'nord' },
+  { id: 'gruvbox', label: 'Gruvbox', note: 'Retro and warm', surfaces: ['#1d2021', '#282828', '#2e2c2b', '#353230'], text: ['#f2e5bc', '#d5c4a1', '#b5a693'], accent: '#83a598', danger: '#fb4934', success: '#b8bb26', warning: '#fabd2f', pro: '#d3869b', code: 'gruvbox-dark-medium' },
+  { id: 'one-dark', label: 'One Dark', note: 'The Atom classic', surfaces: ['#21252b', '#282c34', '#2d323b', '#333842'], text: ['#dfe3ea', '#bdc4d0', '#a2aab8'], accent: '#61afef', danger: '#e06c75', success: '#98c379', warning: '#e5c07b', pro: '#c678dd', code: 'one-dark-pro' },
+  { id: 'rose-pine', label: 'Rosé Pine', note: 'Muted rose and gold', surfaces: ['#191724', '#1f1d2e', '#242236', '#2a273f'], text: ['#e6e3f7', '#c5c1da', '#a19dbb'], accent: '#c4a7e7', danger: '#eb6f92', success: '#6fb3a0', warning: '#f6c177', pro: '#ebbcba', code: 'rose-pine' },
+  { id: 'kanagawa', label: 'Kanagawa', note: 'Ink and old paper', surfaces: ['#16161d', '#1f1f28', '#252530', '#2a2a37'], text: ['#e4dec4', '#c8c093', '#a5a08c'], accent: '#7e9cd8', danger: '#e46876', success: '#98bb6c', warning: '#e6c384', pro: '#957fb8', code: 'kanagawa-wave' },
+  { id: 'everforest', label: 'Everforest', note: 'Quiet woodland', surfaces: ['#232a2e', '#2d353b', '#313a40', '#374247'], text: ['#e6dcc3', '#cdc4ad', '#b0b5a6'], accent: '#7fbbb3', danger: '#e67e80', success: '#a7c080', warning: '#dbbc7f', pro: '#d699b6', code: 'everforest-dark' },
+  { id: 'solarized', label: 'Solarized Dark', note: 'Deep teal', surfaces: ['#002029', '#002b36', '#05323e', '#073945'], text: ['#e4e2d2', '#b9c4c4', '#98a8a9'], accent: '#268bd2', danger: '#dc322f', success: '#859900', warning: '#b58900', pro: '#6c71c4', code: 'solarized-dark' },
+  { id: 'monokai', label: 'Monokai', note: 'Bright on olive', surfaces: ['#1e1f1a', '#272822', '#2d2e27', '#34352d'], text: ['#f8f8f2', '#d6d6c8', '#b0b09f'], accent: '#66d9ef', danger: '#f92672', success: '#a6e22e', warning: '#fd971f', pro: '#ae81ff', code: 'monokai' },
+  { id: 'synthwave', label: 'Synthwave', note: 'Neon at night', surfaces: ['#1d1830', '#262040', '#2c254a', '#322a53'], text: ['#f6f0ff', '#d3c8ec', '#b0a3d0'], accent: '#ff7edb', danger: '#fe4450', success: '#72f1b8', warning: '#fede5d', pro: '#36f9f6', code: 'synthwave-84' },
+  { id: 'ayu', label: 'Ayu Dark', note: 'Near-black and amber', surfaces: ['#0b0e14', '#11151c', '#161b24', '#1b212c'], text: ['#dad8d0', '#b5b7b8', '#8f969f'], accent: '#e6b450', danger: '#f07178', success: '#aad94c', warning: '#ff8f40', pro: '#d2a6ff', code: 'ayu-dark' },
+  { id: 'midnight', label: 'Midnight', note: 'True black for OLED', surfaces: ['#000000', '#0a0a0c', '#121215', '#19191d'], text: ['#ededf0', '#c0c0c8', '#94949e'], accent: '#6ea8fe', danger: '#ff6b6b', success: '#5fd38d', warning: '#f5b84b', pro: '#b197fc' },
+  { id: 'carbon', label: 'Carbon', note: 'Neutral gray, no tint', surfaces: ['#161616', '#1e1e1e', '#252525', '#2c2c2c'], text: ['#f0f0f0', '#cacaca', '#a2a2a2'], accent: '#78a9ff', danger: '#fa6d72', success: '#42be65', warning: '#e8b339', pro: '#be95ff' },
+  { id: 'ember', label: 'Ember', note: 'Coals and brown', surfaces: ['#1a1210', '#231916', '#2b1f1b', '#332520'], text: ['#f5e6dc', '#d6c0b2', '#b09a8c'], accent: '#f0803c', danger: '#e5484d', success: '#8fb573', warning: '#f2b84b', pro: '#d98cb3' },
+  { id: 'abyss', label: 'Abyss', note: 'Deep-sea blue', surfaces: ['#06121f', '#0b1a2b', '#102236', '#152a41'], text: ['#e0eefa', '#b3c8dc', '#8ba4bc'], accent: '#38bdf8', danger: '#f87171', success: '#4ade9a', warning: '#fbbf4a', pro: '#a5a0fb' },
+  { id: 'moss', label: 'Moss', note: 'Dark green and cream', surfaces: ['#101812', '#172119', '#1d2920', '#243127'], text: ['#e8eedf', '#c3cdb9', '#9baa94'], accent: '#8fce7a', danger: '#e8746a', success: '#6fc28b', warning: '#dcb45a', pro: '#b7a3d9' },
+]
+
+export const DEFAULT_ID = 'tokyo-night'
+
+const plain = (text: string): string =>
+  text.toLowerCase().replace(/é/g, 'e').replace(/[^a-z0-9]/g, '')
+
+/** Finds a theme by id or label, whole first, then by how it starts. */
+export const findTheme = (typed: string): DarkTheme | undefined => {
+  const want = plain(typed)
+
+  if (want === '') {
+    return undefined
+  }
+
+  return (
+    THEMES.find(one => plain(one.id) === want || plain(one.label) === want) ??
+    THEMES.find(one => plain(one.id).startsWith(want) || plain(one.label).startsWith(want))
+  )
+}

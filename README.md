@@ -20,8 +20,6 @@ claude plugin install dark-themes --marketplace coluracetam/dark-themes
 
 In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `coluracetam/dark-themes`, then **Add plugin**.
 
-This repository is private, so the mod installs only for people who can read it on GitHub and whose computer already has a git credential for github.com (an SSH key, or `gh auth login` then `gh auth setup-git`).
-
 ## Use
 
 | Type | What it does |
@@ -68,3 +66,15 @@ Those named after well-known editor themes are adaptations, with some shades adj
 Add an entry to `hooks/themes.ts`, with surfaces from darkest to lightest and every color as six-digit hex. Then run `claude plugin test .`, which checks that the desktop app will paint the theme at every depth.
 
 `hooks/make-colors.js` and `hooks/make-colors.d.ts` are copied from Claude Code's plugin-authoring skill. Leave them as they are.
+
+## Credits
+
+These themes are adapted from other people's color palettes. This mod is not affiliated with or endorsed by any of them:
+
+Tokyo Night (enkia), Catppuccin, Dracula (Zeno Rocha), Nord (Arctic Ice Studio), Gruvbox (Pavel Pertsev), One Dark (Atom), Rosé Pine, Kanagawa (rebelot), Everforest (sainnhe), Solarized (Ethan Schoonover), Monokai (Wimer Hazenberg), SynthWave '84 (Robb Owen) and Ayu (dempfi).
+
+This is a community mod, not an Anthropic product.
+
+## License
+
+[MIT](LICENSE), except `hooks/make-colors.js` and `hooks/make-colors.d.ts`. Those come with Claude Code and are not covered by this license.

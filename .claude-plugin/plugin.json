@@ -1,1 +1,10 @@
-{ "name": "dark-themes", "version": "0.5.0", "description": "22 dark themes for the Code tab, with a picker and a /dark-theme command", "types": "./types/index.d.ts" }
+{
+  "name": "dark-themes",
+  "version": "0.5.1",
+  "description": "22 dark themes for the Code tab, with a picker and a /dark-theme command",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "coluracetam"
+  },
+  "license": "MIT"
+}

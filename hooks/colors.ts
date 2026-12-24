@@ -69,9 +69,13 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
     ...(one.words === undefined ? {} : { color: one.words as ThemeColor }),
   }
 
-  if (one.font !== undefined || one.words !== undefined || one.bubble !== undefined) {
+  const hasType = one.font !== undefined || one.words !== undefined || one.weight !== undefined
+
+  if (hasType || one.bubble !== undefined) {
     look.style = {
-      ...(one.font === undefined && one.words === undefined ? {} : { Text: type, Heading: type }),
+      ...(hasType
+        ? { Text: { ...type, ...(one.weight === undefined ? {} : { fontWeight: one.weight }) }, Heading: type }
+        : {}),
       ...(one.bubble === undefined ? {} : { UserMessage: BUBBLES[one.bubble] }),
     }
   }

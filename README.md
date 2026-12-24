@@ -44,7 +44,7 @@ There are 21 collections. Many themes also draw a quiet pattern behind the conve
 | Lull Blue | `lull-blue` | Soft, cool blue and low glare |
 | Lull Green | `lull-green` | Soft, mossy green and low glare |
 | Green Terminal | `terminal` | Phosphor green, monospaced |
-| Blue Terminal | `blue-terminal` | Phosphor blue, monospaced |
+| Blue Terminal | `blue-terminal` | Electric blue, monospaced |
 | Night Sky | `night-sky` | Light blue on starry navy, monospaced |
 | Tokyo Night | `tokyo-night` | Indigo and neon blue |
 | Catppuccin Mocha | `catppuccin` | Soft pastels |

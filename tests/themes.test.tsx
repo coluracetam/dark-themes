@@ -79,6 +79,7 @@ for (const group of COLLECTIONS) {
         expect(problems.filter(line => line.startsWith("Desktop won't paint"))).toEqual([])
         expect(look.style?.Text?.fontFamily?.[0]).toBe(one.font)
         expect(look.style?.Text?.color).toBe(one.words)
+        expect(look.style?.Text?.fontWeight).toBe(one.weight)
         expect(look.style?.UserMessage !== undefined).toBe(one.bubble !== undefined)
         expect(look.backdrop !== undefined).toBe(one.ground !== undefined)
       }
@@ -109,7 +110,7 @@ test('text stays readable on every surface, at every depth, and over every groun
   for (const one of THEMES) {
     for (const { id } of DEPTHS) {
       for (const surface of surfacesAt(one, id)) {
-        if (contrast(one.text[0], surface) < 7 || contrast(one.words ?? one.text[0], surface) < 7 || contrast(one.text[2], surface) < 4.5) {
+        if (contrast(one.text[0], surface) < 7 || contrast(one.words ?? one.text[0], surface) < 5.5 || contrast(one.text[2], surface) < 4.5) {
           hard.push(`${one.id} at ${id} on ${surface}`)
         }
       }

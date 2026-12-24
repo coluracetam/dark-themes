@@ -15,7 +15,7 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
       accent: one.accent,
       danger: one.danger,
       success: one.success,
-      warning: one.warning,
+      warning: one.isHighlightDeep ? { seed: one.warning, fillShade: 450 } : one.warning,
       pro: one.pro,
     },
     dark: {

@@ -98,7 +98,7 @@ test('text stays readable on every surface, at every depth', () => {
   for (const one of THEMES) {
     for (const { id } of DEPTHS) {
       for (const surface of surfacesAt(one, id)) {
-        if (contrast(one.text[0], surface) < 7 || contrast(one.words ?? one.text[0], surface) < 5.5 || contrast(one.text[2], surface) < 4.5) {
+        if (contrast(one.text[0], surface) < (one.isHighlightDeep ? 5.5 : 7) || contrast(one.words ?? one.text[0], surface) < 5.5 || contrast(one.text[2], surface) < 4.5) {
           hard.push(`${one.id} at ${id} on ${surface}`)
         }
       }

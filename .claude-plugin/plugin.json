@@ -1,6 +1,6 @@
 {
   "name": "dark-themes",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Nine terminal-style dark themes for the Code tab, one for every major color, with a /dark-theme command",
   "types": "./types/index.d.ts",
   "author": {

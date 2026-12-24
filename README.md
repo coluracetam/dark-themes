@@ -36,14 +36,14 @@ The first run turns on Green Terminal and opens the picker. The theme and depth 
 
 | Theme | Name to type | Look |
 | --- | --- | --- |
-| Red Terminal | `red-terminal` | Hot red, monospaced |
+| Red Terminal | `red-terminal` | Pure neon red, monospaced |
 | Orange Terminal | `orange-terminal` | Glowing orange, monospaced |
 | Yellow Terminal | `yellow-terminal` | Bright yellow, monospaced |
 | Green Terminal | `terminal` | Phosphor green, monospaced |
 | Cyan Terminal | `cyan-terminal` | Neon cyan, monospaced |
 | Blue Terminal | `blue-terminal` | Electric blue, monospaced |
 | Purple Terminal | `purple-terminal` | Electric purple, monospaced |
-| Pink Terminal | `pink-terminal` | Hot pink, monospaced |
+| Pink Terminal | `pink-terminal` | Neon rose pink, monospaced |
 | White Terminal | `white-terminal` | Clean white, monospaced |
 
 ## Add a theme

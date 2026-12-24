@@ -86,8 +86,8 @@ for (const group of COLLECTIONS) {
   })
 }
 
-test('there are 323 themes, and typing any name or label finds that very one', () => {
-  expect(THEMES.length).toBe(323)
+test('there are 324 themes, and typing any name or label finds that very one', () => {
+  expect(THEMES.length).toBe(324)
   expect(new Set(THEMES.map(one => one.id)).size).toBe(THEMES.length)
   expect(new Set(THEMES.map(one => one.label)).size).toBe(THEMES.length)
   for (const one of THEMES) {
@@ -138,6 +138,7 @@ test('a theme is found by id, label or how it starts', () => {
   expect(findTheme('lull green')?.id).toBe('lull-green')
   expect(findTheme('terminal')?.id).toBe('terminal')
   expect(findTheme('green')?.id).toBe('terminal')
+  expect(findTheme('blue')?.id).toBe('blue-terminal')
   expect(findTheme('night')?.id).toBe('night-sky')
   expect(findTheme('nope')).toBe(undefined)
 })

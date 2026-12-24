@@ -1,6 +1,6 @@
 # Dark themes
 
-A mod for Claude Code that adds 323 dark themes to the Code tab of the Claude desktop app, with a searchable picker pane and a `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
+A mod for Claude Code that adds 324 dark themes to the Code tab of the Claude desktop app, with a searchable picker pane and a `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
 
 ## Install
 
@@ -44,6 +44,7 @@ There are 21 collections. Many themes also draw a quiet pattern behind the conve
 | Lull Blue | `lull-blue` | Soft, cool blue and low glare |
 | Lull Green | `lull-green` | Soft, mossy green and low glare |
 | Green Terminal | `terminal` | Phosphor green, monospaced |
+| Blue Terminal | `blue-terminal` | Phosphor blue, monospaced |
 | Night Sky | `night-sky` | Light blue on starry navy, monospaced |
 | Tokyo Night | `tokyo-night` | Indigo and neon blue |
 | Catppuccin Mocha | `catppuccin` | Soft pastels |
@@ -64,7 +65,7 @@ There are 21 collections. Many themes also draw a quiet pattern behind the conve
 | Abyss | `abyss` | Deep-sea blue |
 | Moss | `moss` | Dark green and cream |
 
-Those named after well-known editor themes are adaptations, with some shades adjusted for readability. The three Lull themes, Green Terminal, Night Sky, Midnight, Carbon, Ember, Abyss and Moss were made for this mod.
+Those named after well-known editor themes are adaptations, with some shades adjusted for readability. The three Lull themes, Green Terminal, Blue Terminal, Night Sky, Midnight, Carbon, Ember, Abyss and Moss were made for this mod.
 
 ### More collections
 

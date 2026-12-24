@@ -1,4 +1,4 @@
-import type { ThemeMessageRule, ThemeSetArgs } from 'claude-code'
+import type { ThemeColor, ThemeMessageRule, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import type { Depth } from '../types'
@@ -64,9 +64,14 @@ export const buildLook = (one: DarkTheme, depth: Depth): { look: ThemeSetArgs; p
     look.backdrop = drawGround(one.ground)
   }
 
-  if (one.font !== undefined || one.bubble !== undefined) {
+  const type = {
+    ...(one.font === undefined ? {} : { fontFamily: [one.font] as const }),
+    ...(one.words === undefined ? {} : { color: one.words as ThemeColor }),
+  }
+
+  if (one.font !== undefined || one.words !== undefined || one.bubble !== undefined) {
     look.style = {
-      ...(one.font === undefined ? {} : { Text: { fontFamily: [one.font] }, Heading: { fontFamily: [one.font] } }),
+      ...(one.font === undefined && one.words === undefined ? {} : { Text: type, Heading: type }),
       ...(one.bubble === undefined ? {} : { UserMessage: BUBBLES[one.bubble] }),
     }
   }

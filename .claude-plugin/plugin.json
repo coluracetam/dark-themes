@@ -1,7 +1,7 @@
 {
   "name": "dark-themes",
-  "version": "0.8.3",
-  "description": "324 dark themes for the Code tab, with a searchable picker and a /dark-theme command",
+  "version": "0.9.0",
+  "description": "Two terminal-style dark themes for the Code tab, green and electric blue, with a /dark-theme command",
   "types": "./types/index.d.ts",
   "author": {
     "name": "coluracetam"

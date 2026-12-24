@@ -3,8 +3,7 @@ import { expect, mock, test } from 'claude-code/testing'
 
 import { buildLook } from '../hooks/colors'
 import { DEPTHS, surfacesAt } from '../hooks/depth'
-import { ART_NAMES, drawGround } from '../hooks/grounds'
-import { COLLECTIONS, findTheme, searchThemes, THEMES } from '../hooks/themes'
+import { findTheme, THEMES } from '../hooks/themes'
 
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
 const PANE = {
@@ -70,42 +69,20 @@ const engine = (on: On, stored: Record<string, unknown>): string[] => {
   return log
 }
 
-// One test to a collection, since building a look takes a while and a test has five seconds.
-for (const group of COLLECTIONS) {
-  test(`${group.label}: Desktop paints each theme at every depth, with the font, ground and bubble it names`, () => {
-    for (const one of group.themes) {
-      for (const depth of DEPTHS) {
-        const { look, problems } = buildLook(one, depth.id)
-        expect(problems.filter(line => line.startsWith("Desktop won't paint"))).toEqual([])
-        expect(look.style?.Text?.fontFamily?.[0]).toBe(one.font)
-        expect(look.style?.Text?.color).toBe(one.words)
-        expect(look.style?.Text?.fontWeight).toBe(one.weight)
-        expect(look.style?.UserMessage !== undefined).toBe(one.bubble !== undefined)
-        expect(look.backdrop !== undefined).toBe(one.ground !== undefined)
-      }
-      expect(surfacesAt(one, 'black')[0]).toBe('#000000')
-    }
-  })
-}
-
-test('there are 324 themes, and typing any name or label finds that very one', () => {
-  expect(THEMES.length).toBe(324)
-  expect(new Set(THEMES.map(one => one.id)).size).toBe(THEMES.length)
-  expect(new Set(THEMES.map(one => one.label)).size).toBe(THEMES.length)
+test('Desktop paints each theme at every depth, with the type it names', () => {
   for (const one of THEMES) {
-    expect(findTheme(one.id)?.id).toBe(one.id)
-    expect(findTheme(one.label)?.id).toBe(one.id)
-    expect(['off', 'next', 'black', 'darker', 'original']).not.toContain(one.id)
+    for (const depth of DEPTHS) {
+      const { look, problems } = buildLook(one, depth.id)
+      expect(problems.filter(line => line.startsWith("Desktop won't paint"))).toEqual([])
+      expect(look.style?.Text?.fontFamily?.[0]).toBe(one.font)
+      expect(look.style?.Text?.color).toBe(one.words)
+      expect(look.style?.Text?.fontWeight).toBe(one.weight)
+    }
+    expect(surfacesAt(one, 'black')[0]).toBe('#000000')
   }
 })
 
-test('no two themes share a palette', () => {
-  const looks = THEMES.map(one => [...surfacesAt(one, 'darker'), ...one.text, one.accent, one.pro].join())
-  expect(new Set(looks).size).toBe(THEMES.length)
-  expect(new Set(THEMES.map(one => one.accent)).size).toBeGreaterThan(300)
-})
-
-test('text stays readable on every surface, at every depth, and over every ground', () => {
+test('text stays readable on every surface, at every depth', () => {
   const hard: string[] = []
   for (const one of THEMES) {
     for (const { id } of DEPTHS) {
@@ -115,116 +92,70 @@ test('text stays readable on every surface, at every depth, and over every groun
         }
       }
     }
-    for (const tone of one.ground?.tones ?? []) {
-      if (contrast(one.text[0], tone) < 3.5) {
-        hard.push(`${one.id} over ${tone}`)
-      }
-    }
   }
   expect(hard).toEqual([])
 })
 
-test('every ground is used, and draws whole paths or a gradient', () => {
-  expect(ART_NAMES.filter(art => !THEMES.some(one => one.ground?.art === art))).toEqual([])
-  for (const { ground } of THEMES) {
-    const drawn = JSON.stringify(ground === undefined ? null : drawGround(ground))
-    expect(drawn).not.toMatch(/NaN|undefined|Infinity/)
-    expect(drawn.length).toBeLessThan(16_384)
+test('there are two themes, found by id, label or how it starts', () => {
+  expect(THEMES.map(one => one.id)).toEqual(['terminal', 'blue-terminal'])
+  for (const one of THEMES) {
+    expect(findTheme(one.id)?.id).toBe(one.id)
+    expect(findTheme(one.label)?.id).toBe(one.id)
   }
-})
-
-test('a theme is found by id, label or how it starts', () => {
-  expect(findTheme('Rosé Pine')?.id).toBe('rose-pine')
-  expect(findTheme('tokyo')?.id).toBe('tokyo-night')
-  expect(findTheme('lull')?.id).toBe('lull')
-  expect(findTheme('lull green')?.id).toBe('lull-green')
-  expect(findTheme('terminal')?.id).toBe('terminal')
   expect(findTheme('green')?.id).toBe('terminal')
   expect(findTheme('blue')?.id).toBe('blue-terminal')
-  expect(findTheme('night')?.id).toBe('night-sky')
   expect(findTheme('nope')).toBe(undefined)
 })
 
 test('the first run shows a theme and the picker', async ($, on) => {
   const log = engine(on, {})
   await $.session.start(START)
-  expect(log).toEqual(['Tokyo Night', 'open'])
+  expect(log).toEqual(['Green Terminal', 'open'])
 })
 
 test('a later session brings the saved theme back, and off stays off', async ($, on) => {
-  const log = engine(on, { theme: 'nord' })
+  const log = engine(on, { theme: 'blue-terminal' })
   await $.session.start(START)
-  expect(log).toEqual(['Nord'])
+  expect(log).toEqual(['Blue Terminal'])
   await $.command.run(typed('off'))
   await $.session.start(START)
-  expect(log).toEqual(['Nord', 'clear'])
+  expect(log).toEqual(['Blue Terminal', 'clear'])
 })
 
-test('the command sets by name, steps on, and names the themes for a wrong one', async ($, on) => {
-  const log = engine(on, { theme: THEMES.at(-1)?.id })
+test('a saved theme that was removed gives way to the first one', async ($, on) => {
+  const log = engine(on, { theme: 'nord' })
+  await $.session.start(START)
+  expect(log).toEqual(['Green Terminal'])
+})
+
+test('the command sets by name, switches, and names the themes for a wrong one', async ($, on) => {
+  const log = engine(on, { theme: 'blue-terminal' })
   await $.command.run(typed('next'))
-  await $.command.run(typed('Dracula'))
-  await $.command.run(typed('witchs brew'))
-  const wrong = await $.command.run(typed('zzz'))
-  expect(log).toEqual(['Lull', 'Dracula', "Witch's Brew"])
-  expect(wrong.text).toMatch(/No theme is called "zzz"/)
-  expect((await $.command.run(typed('lantern'))).text).toMatch(/Lantern Festival is on/)
-  expect((await $.command.run(typed('phosphor'))).text).toMatch(/Close ones: .*amber-monitor/)
+  await $.command.run(typed('next'))
+  await $.command.run(typed('green'))
+  expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'Green Terminal'])
+  expect((await $.command.run(typed('zzz'))).text).toBe('No theme is called "zzz". Try: terminal, blue-terminal.')
 })
 
 test('a press in the pane sets the theme and marks it on', async ($, on) => {
-  const log = engine(on, { theme: 'nord' })
+  const log = engine(on, { theme: 'terminal' })
   const ui = await $.ui.mount(PANE)
-  await ui.input({ key: 'search', text: 'ember' })
-  await ui.press({ key: 'ember' })
-  expect(log).toEqual(['Ember'])
-  expect((await ui.find({ key: 'ember' }))?.text).toMatch(/On/)
+  await ui.press({ key: 'blue-terminal' })
+  expect(log).toEqual(['Blue Terminal'])
+  expect((await ui.find({ key: 'blue-terminal' }))?.text).toMatch(/On/)
   await ui.press({ key: 'off' })
-  expect(log).toEqual(['Ember', 'clear'])
+  expect(log).toEqual(['Blue Terminal', 'clear'])
   await ui.unmount()
 })
 
 test('depth redraws the theme showing, stays for later, and leaves off alone', async ($, on) => {
-  const log = engine(on, { theme: 'nord' })
+  const log = engine(on, { theme: 'terminal' })
   const ui = await $.ui.mount(PANE)
   await ui.press({ key: 'depth-black' })
-  expect(log).toEqual(['Nord'])
-  expect((await $.command.run(typed('ember'))).text).toBe('Ember is on (black).')
+  expect(log).toEqual(['Green Terminal'])
+  expect((await $.command.run(typed('blue'))).text).toBe('Blue Terminal is on (black).')
   await $.command.run(typed('off'))
   await $.command.run(typed('darker'))
-  expect(log).toEqual(['Nord', 'Ember', 'clear'])
+  expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'clear'])
   await ui.unmount()
-})
-
-test('the picker draws one page at a time, and narrows by collection and words', async ($, on) => {
-  engine(on, { theme: 'nord' })
-  const ui = await $.ui.mount(PANE)
-  const shown = async () => {
-    const buttons = await ui.findAll({ type: 'Button' })
-
-    return buttons.filter(one => /^(Use|On)$/.test(one.text)).length
-  }
-  expect(await shown()).toBe(15)
-  expect(await ui.find({ key: 'lull' })).toBeDefined()
-  await ui.press({ key: 'more' })
-  expect(await ui.find({ key: 'lull' })).toBe(undefined)
-  await ui.press({ key: 'previous' })
-  await ui.press({ key: 'previous' })
-  expect(await ui.find({ key: THEMES.at(-1)?.id ?? '' })).toBeDefined()
-  await ui.select({ key: 'collection', value: 'ocean' })
-  expect(await shown()).toBe(15)
-  expect(await ui.find({ key: 'more' })).toBe(undefined)
-  await ui.input({ key: 'search', text: 'coral', kind: 'change' })
-  expect(await shown()).toBe(1)
-  expect(await ui.find({ key: 'coral-reef' })).toBeDefined()
-  await ui.input({ key: 'search', text: 'zzz' })
-  expect(await ui.find({ type: 'Text', text: /No theme matches/ })).toBeDefined()
-  await ui.unmount()
-})
-
-test('a search needs every word, in the name, the description or the collection', () => {
-  expect(searchThemes('').length).toBe(THEMES.length)
-  expect(searchThemes('ROSÉ pine').map(one => one.id)).toEqual(['rose-pine'])
-  expect(searchThemes('ocean', 'space')).toEqual([])
-  expect(COLLECTIONS.every(group => searchThemes('', group.id).length === group.themes.length)).toBe(true)
 })

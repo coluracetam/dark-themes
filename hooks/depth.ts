@@ -27,9 +27,6 @@ const dim = (hex: string, kept: number): string =>
 
 /** A theme's surfaces at a depth: the same hue, nearer to black. */
 export const surfacesAt = (one: DarkTheme, depth: Depth): Surfaces => {
-  if (depth === 'darker' && one.darker !== undefined) {
-    return one.darker
-  }
   const [page, card, panel, menu] = one.surfaces
   const kept = KEPT[depth]
 

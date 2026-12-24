@@ -1,6 +1,6 @@
 # Dark themes
 
-A mod for Claude Code that adds two dark themes to the Code tab of the Claude desktop app, styled after old terminal screens: one green, one electric blue. Pick one in a pane or with the `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
+A mod for Claude Code that adds nine dark themes to the Code tab of the Claude desktop app, styled after old terminal screens: red, orange, yellow, green, cyan, blue, purple, pink and white. Pick one in a pane or with the `/dark-theme` command. Changing colors needs Claude Code 2.1.324 or later.
 
 ## Install
 
@@ -25,9 +25,9 @@ In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add 
 | Type | What it does |
 | --- | --- |
 | `/dark-theme` | Opens the picker |
-| `/dark-theme blue-terminal` | Turns on a theme by name; the start of a name is enough |
-| `/dark-theme next` | Switches to the other theme |
-| `/dark-theme black`, `darker` or `original` | Sets how dark both themes are; `darker` is the default |
+| `/dark-theme blue` | Turns on a theme by its color or full name |
+| `/dark-theme next` | Steps to the next color |
+| `/dark-theme black`, `darker` or `original` | Sets how dark every theme is; `darker` is the default |
 | `/dark-theme off` | Brings back the app's own look |
 
 The first run turns on Green Terminal and opens the picker. The theme and depth you choose are remembered.
@@ -36,8 +36,15 @@ The first run turns on Green Terminal and opens the picker. The theme and depth 
 
 | Theme | Name to type | Look |
 | --- | --- | --- |
+| Red Terminal | `red-terminal` | Hot red, monospaced |
+| Orange Terminal | `orange-terminal` | Glowing orange, monospaced |
+| Yellow Terminal | `yellow-terminal` | Bright yellow, monospaced |
 | Green Terminal | `terminal` | Phosphor green, monospaced |
+| Cyan Terminal | `cyan-terminal` | Neon cyan, monospaced |
 | Blue Terminal | `blue-terminal` | Electric blue, monospaced |
+| Purple Terminal | `purple-terminal` | Electric purple, monospaced |
+| Pink Terminal | `pink-terminal` | Hot pink, monospaced |
+| White Terminal | `white-terminal` | Clean white, monospaced |
 
 ## Add a theme
 

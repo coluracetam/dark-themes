@@ -82,6 +82,17 @@ test('Desktop paints each theme at every depth, with the type it names', () => {
   }
 })
 
+test('errors and warnings never look like a theme\'s own text', () => {
+  const apart = (one: string, other: string): number =>
+    Math.hypot(...[1, 3, 5].map(at => parseInt(one.slice(at, at + 2), 16) - parseInt(other.slice(at, at + 2), 16)))
+
+  for (const one of THEMES) {
+    for (const color of [one.danger, one.warning]) {
+      expect(apart(color, one.words ?? one.text[0])).toBeGreaterThan(60)
+    }
+  }
+})
+
 test('text stays readable on every surface, at every depth', () => {
   const hard: string[] = []
   for (const one of THEMES) {
@@ -96,14 +107,26 @@ test('text stays readable on every surface, at every depth', () => {
   expect(hard).toEqual([])
 })
 
-test('there are two themes, found by id, label or how it starts', () => {
-  expect(THEMES.map(one => one.id)).toEqual(['terminal', 'blue-terminal'])
+test('there is a theme for each major color, found by id, label or the color alone', () => {
+  expect(THEMES.map(one => one.id)).toEqual([
+    'red-terminal',
+    'orange-terminal',
+    'yellow-terminal',
+    'terminal',
+    'cyan-terminal',
+    'blue-terminal',
+    'purple-terminal',
+    'pink-terminal',
+    'white-terminal',
+  ])
   for (const one of THEMES) {
     expect(findTheme(one.id)?.id).toBe(one.id)
     expect(findTheme(one.label)?.id).toBe(one.id)
   }
-  expect(findTheme('green')?.id).toBe('terminal')
-  expect(findTheme('blue')?.id).toBe('blue-terminal')
+  for (const color of ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink', 'white']) {
+    expect(findTheme(color)?.label.toLowerCase()).toBe(`${color} terminal`)
+  }
+  expect(findTheme('terminal')?.id).toBe('terminal')
   expect(findTheme('nope')).toBe(undefined)
 })
 
@@ -130,11 +153,11 @@ test('a saved theme that was removed gives way to the first one', async ($, on) 
 
 test('the command sets by name, switches, and names the themes for a wrong one', async ($, on) => {
   const log = engine(on, { theme: 'blue-terminal' })
-  await $.command.run(typed('next'))
+  await $.command.run(typed('white'))
   await $.command.run(typed('next'))
   await $.command.run(typed('green'))
-  expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'Green Terminal'])
-  expect((await $.command.run(typed('zzz'))).text).toBe('No theme is called "zzz". Try: terminal, blue-terminal.')
+  expect(log).toEqual(['White Terminal', 'Red Terminal', 'Green Terminal'])
+  expect((await $.command.run(typed('zzz'))).text).toMatch(/No theme is called "zzz"\. Try: red-terminal, .*white-terminal/)
 })
 
 test('a press in the pane sets the theme and marks it on', async ($, on) => {

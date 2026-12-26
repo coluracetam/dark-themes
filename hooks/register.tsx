@@ -13,6 +13,9 @@ const OFF = 'off'
 const SAVED = 'theme'
 const SAVED_DEPTH = 'depth'
 
+/** How often a session looks for a theme picked in another one. */
+const FOLLOW_MS = 2000
+
 const current = atom({ plugin: 'dark-themes', key: 'current' } as const, OFF)
 const depth = atom({ plugin: 'dark-themes', key: 'depth' } as const, DEFAULT_DEPTH)
 
@@ -32,12 +35,13 @@ const draw = async ($: EngineInterface, look: ThemeSetArgs): Promise<ThemeResult
   }
 }
 
-/** Draws a theme, or the app's own look for `off`, and remembers it. */
-const choose = async ($: EngineInterface, id: string): Promise<string> => {
+/** The theme a saved value stands for: its id, `off`, or the default for one that was removed. */
+const toShown = (saved: unknown): string => (saved === OFF ? OFF : (findTheme(String(saved))?.id ?? DEFAULT_ID))
+
+/** Draws a theme in this session, or the app's own look for `off`. */
+const show = async ($: EngineInterface, id: string, deep: Depth): Promise<string> => {
   const one = THEMES.find(theme => theme.id === id)
-  const deep = toDepth(await $.store.get(SAVED_DEPTH)) ?? DEFAULT_DEPTH
   const set = one === undefined ? await $.theme.clear() : await draw($, buildLook(one, deep).look)
-  await $.store.set(SAVED, one?.id ?? OFF)
   await update($, current, () => one?.id ?? OFF)
   await update($, depth, () => deep)
 
@@ -48,13 +52,44 @@ const choose = async ($: EngineInterface, id: string): Promise<string> => {
   return set.isDrawn ? `${one.label} is on (${deep}).` : `${one.label} is saved, but not drawn here: ${set.reason}`
 }
 
-/** Changes how dark every theme is, and redraws the one showing. */
+/** Saves a theme, which every open session then follows, and draws it here at once. */
+const choose = async ($: EngineInterface, id: string): Promise<string> => {
+  await $.store.set(SAVED, id)
+
+  return show($, id, toDepth(await $.store.get(SAVED_DEPTH)) ?? DEFAULT_DEPTH)
+}
+
+/** Saves how dark every theme is, and redraws the one showing. */
 const deepen = async ($: EngineInterface, deep: Depth): Promise<string> => {
   await $.store.set(SAVED_DEPTH, deep)
-  await update($, depth, () => deep)
-  const id = await $.store.get(SAVED)
+  const id = toShown((await $.store.get(SAVED)) ?? DEFAULT_ID)
 
-  return id === OFF ? `Depth is ${deep}, for when a dark theme is on.` : choose($, String(id ?? DEFAULT_ID))
+  if (id === OFF) {
+    await update($, depth, () => deep)
+
+    return `Depth is ${deep}, for when a dark theme is on.`
+  }
+
+  return show($, id, deep)
+}
+
+/** Draws what another session saved, where it differs from what shows here. */
+const follow = async ($: EngineInterface): Promise<void> => {
+  try {
+    const saved = await $.store.get(SAVED)
+
+    if (saved === undefined) {
+      return
+    }
+    const id = toShown(saved)
+    const deep = toDepth(await $.store.get(SAVED_DEPTH)) ?? DEFAULT_DEPTH
+
+    if (id !== (await read($, current)) || (id !== OFF && deep !== (await read($, depth)))) {
+      await show($, id, deep)
+    }
+  } catch (error) {
+    $.ui.log(String(error))
+  }
 }
 
 export const register: Register = on => {
@@ -71,9 +106,10 @@ export const register: Register = on => {
       // The first run: show a theme and where to change it.
       await choose($, DEFAULT_ID)
       void $.ui.open({ id: PANE, title: TITLE })
-    } else if (saved !== OFF) {
-      await choose($, findTheme(String(saved))?.id ?? DEFAULT_ID)
+    } else if (toShown(saved) !== OFF) {
+      await show($, toShown(saved), toDepth(await $.store.get(SAVED_DEPTH)) ?? DEFAULT_DEPTH)
     }
+    $.clock.every(FOLLOW_MS, () => follow($))
 
     return next(e)
   })

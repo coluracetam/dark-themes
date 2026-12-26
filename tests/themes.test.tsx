@@ -48,6 +48,7 @@ const contrast = (one: string, other: string): number => {
 const engine = (on: On, stored: Record<string, unknown>): string[] => {
   const log: string[] = []
   mock.store(on, stored)
+  mock.clock(on)
   on('command.register', () => ({ value: { command: 'dark-theme' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('ui.open', () => {
@@ -181,4 +182,54 @@ test('depth redraws the theme showing, stays for later, and leaves off alone', a
   await $.command.run(typed('darker'))
   expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'clear'])
   await ui.unmount()
+})
+
+test('an open session follows a theme, a depth and an off saved by another one', async ($, on) => {
+  const log: string[] = []
+  const pages: string[] = []
+  // What another session writes to the file both read.
+  const saved: Record<string, unknown> = { theme: 'terminal' }
+  const clock = mock.clock(on)
+  on('store.get', (_, e) => ({ value: saved[e.key] }))
+  on('store.set', () => {
+    log.push('wrote')
+
+    return { value: undefined }
+  })
+  on('command.register', () => ({ value: { command: 'dark-theme' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('theme.set', (_, e) => {
+    log.push(e.colors?.label ?? 'none')
+    pages.push(JSON.stringify(e.colors?.inputs.dark))
+
+    return { value: { isDrawn: true, requestId: 'theme' } }
+  })
+  on('theme.clear', () => {
+    log.push('clear')
+
+    return { value: { isDrawn: false, reason: 'cleared' } }
+  })
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  expect(log).toEqual(['Green Terminal'])
+
+  saved.theme = 'blue-terminal'
+  await clock.advance(2000)
+  await clock.advance(10_000)
+  expect(log).toEqual(['Green Terminal', 'Blue Terminal'])
+
+  saved.depth = 'black'
+  await clock.advance(2000)
+  expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'Blue Terminal'])
+  expect(pages[2]).not.toBe(pages[1])
+
+  saved.theme = 'off'
+  await clock.advance(10_000)
+  expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'Blue Terminal', 'clear'])
+
+  // A name this version lacks shows the default once, not again at every look.
+  saved.theme = 'nord'
+  await clock.advance(10_000)
+  expect(log).toEqual(['Green Terminal', 'Blue Terminal', 'Blue Terminal', 'clear', 'Green Terminal'])
 })

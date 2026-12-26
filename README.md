@@ -30,7 +30,7 @@ In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add 
 | `/dark-theme black`, `darker` or `original` | Sets how dark every theme is; `darker` is the default |
 | `/dark-theme off` | Brings back the app's own look |
 
-The first run turns on Green Terminal and opens the picker. The theme and depth you choose are remembered.
+The first run turns on Green Terminal and opens the picker. The theme and depth you choose are remembered, and every open session on the computer switches to them within a couple of seconds.
 
 ## Themes
 
